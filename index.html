@@ -1,455 +1,256 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tracker</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Life hub</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F7F5F0;--surface:#FFFFFF;--border:rgba(0,0,0,0.08);--border-strong:rgba(0,0,0,0.15);--text:#1A1A18;--text-2:#6B6B65;--text-3:#A0A09A;--green:#2D7D5A;--green-l:#E8F5EE;--green-m:#5DB88A;--blue:#2563A8;--coral:#B84C2E;--r:12px;--r-sm:7px;--sh:0 1px 3px rgba(0,0,0,0.06),0 1px 2px rgba(0,0,0,0.04)}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px;line-height:1.5}
-.shell{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
-.sidebar{background:var(--surface);border-right:1px solid var(--border);padding:28px 0;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
-.sidebar-logo{padding:0 20px 22px;font-family:'DM Mono',monospace;font-size:12px;font-weight:500;color:var(--text-3);letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--border);margin-bottom:10px}
-.nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;color:var(--text-2);font-size:14px;transition:all .15s;border-left:2px solid transparent;user-select:none}
-.nav-item:hover{color:var(--text);background:var(--bg)}
-.nav-item.active{color:var(--text);font-weight:500;border-left-color:var(--text);background:var(--bg)}
-.nav-icon{width:17px;height:17px;opacity:.45;flex-shrink:0}
-.nav-item.active .nav-icon{opacity:1}
-.sidebar-footer{margin-top:auto;padding:16px 20px 0;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px}
-.sync-status{font-size:11px;font-family:'DM Mono',monospace;color:var(--text-3);display:flex;align-items:center;gap:6px}
-.sync-dot{width:6px;height:6px;border-radius:50%;background:var(--text-3);flex-shrink:0}
-.sync-dot.ok{background:var(--green)}.sync-dot.err{background:var(--coral)}
-.sync-dot.syncing{background:#C47B1E;animation:pulse 1s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
-.footer-btn{width:100%;padding:8px 12px;background:none;border:1px solid var(--border-strong);border-radius:var(--r-sm);font-family:'DM Sans',sans-serif;font-size:12px;color:var(--text-2);cursor:pointer;display:flex;align-items:center;gap:7px;transition:all .15s}
-.footer-btn:hover{background:var(--bg);color:var(--text)}
-.loading{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:999;flex-direction:column;gap:12px}
-.loading-dot{width:8px;height:8px;border-radius:50%;background:var(--text-3);animation:pulse 1s infinite}
-.loading-label{font-size:13px;font-family:'DM Mono',monospace;color:var(--text-3)}
-.main{padding:36px 40px;max-width:700px}
-.page{display:none}.page.active{display:block}
-.page-header{margin-bottom:26px}
-.page-title{font-size:22px;font-weight:500;letter-spacing:-.02em;margin-bottom:3px}
-.page-sub{font-size:12px;color:var(--text-3);font-family:'DM Mono',monospace}
-.add-bar{display:flex;gap:8px;margin-bottom:20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;box-shadow:var(--sh)}
-.add-bar input[type=text]{flex:1;border:none;outline:none;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);background:transparent}
-.add-bar input[type=text]::placeholder{color:var(--text-3)}
-.add-bar input[type=date]{border:none;outline:none;font-family:'DM Mono',monospace;font-size:12px;color:var(--text-2);background:transparent;cursor:pointer;width:130px;flex-shrink:0}
-.add-bar select{border:none;outline:none;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text-2);background:transparent;cursor:pointer}
-.add-bar button{padding:6px 14px;background:var(--text);color:#fff;border:none;border-radius:var(--r-sm);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:opacity .15s;white-space:nowrap}
-.add-bar button:hover{opacity:.8}
-.summary{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px 20px;margin-bottom:14px;box-shadow:var(--sh);display:flex;align-items:center;gap:16px}
-.sum-num{font-family:'DM Mono',monospace;font-size:24px;font-weight:500;letter-spacing:-.02em}
-.sum-label{font-size:12px;color:var(--text-3)}
-.prog-track{flex:1;height:3px;background:var(--border);border-radius:2px;overflow:hidden}
-.prog-fill{height:100%;background:var(--green);border-radius:2px;transition:width .4s cubic-bezier(.4,0,.2,1)}
-.sum-pct{font-family:'DM Mono',monospace;font-size:13px;color:var(--text-2)}
-.hcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:13px 16px;margin-bottom:8px;box-shadow:var(--sh);display:flex;align-items:center;gap:12px;transition:border-color .2s}
-.hcard.complete{border-color:var(--green-m)}
-.hcard-weekly{flex-direction:column;align-items:stretch}
-.hcard-weekly .hrow{display:flex;align-items:center;gap:12px}
-.chk{width:23px;height:23px;border-radius:50%;border:1.5px solid var(--border-strong);background:transparent;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s}
-.chk:hover{border-color:var(--green)}
-.chk.done{background:var(--green);border-color:var(--green)}
-.chk.done::after{content:'';display:block;width:7px;height:7px;border-radius:50%;background:#fff}
-.hname{flex:1;font-size:14px;transition:color .2s}
-.hname.done{text-decoration:line-through;color:var(--text-3)}
-.streak{font-family:'DM Mono',monospace;font-size:11px;color:var(--green);background:var(--green-l);padding:2px 8px;border-radius:20px;white-space:nowrap}
-.del{border:none;background:none;color:var(--text-3);cursor:pointer;font-size:17px;line-height:1;padding:2px 4px;opacity:0;transition:opacity .15s}
-.hcard:hover .del{opacity:1}
-.del:hover{color:var(--coral)}
-.backdate-row{display:flex;gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
-.bdate{padding:3px 8px;font-size:11px;font-family:'DM Mono',monospace;border:1px solid var(--border);border-radius:var(--r-sm);cursor:pointer;background:var(--bg);color:var(--text-3);transition:all .15s;white-space:nowrap}
-.bdate:hover{border-color:var(--green-m);color:var(--text-2)}
-.bdate.done{background:var(--green-l);border-color:var(--green-m);color:var(--green)}
-.bdate-label{font-size:11px;color:var(--text-3);display:flex;align-items:center;margin-right:4px;white-space:nowrap}
-.wdots{display:flex;gap:4px;margin-top:10px}
-.wdot{width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:var(--bg);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:10px;font-family:'DM Mono',monospace;color:var(--text-3);transition:all .15s}
-.wdot:hover{border-color:var(--green-m)}
-.wdot.done{background:var(--green);border-color:var(--green);color:#fff;font-size:11px}
-.wdot.today{border-color:var(--blue);color:var(--blue)}
-.wdot.today.done{border-color:var(--green);color:#fff}
-.q-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.qcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;cursor:pointer;transition:all .2s;box-shadow:var(--sh)}
-.qcard:hover{border-color:var(--green-m)}
-.qcard.done{border-color:var(--green);background:var(--green-l)}
-.qchk{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--border-strong);margin-bottom:10px;display:flex;align-items:center;justify-content:center;font-size:11px;color:transparent;transition:all .2s}
-.qcard.done .qchk{background:var(--green);border-color:var(--green);color:#fff}
-.qname{font-size:13px;line-height:1.4;color:var(--text)}
-.qcard.done .qname{color:var(--text-2)}
-.cat-block{margin-bottom:24px}
-.cat-hdr{display:flex;align-items:center;gap:10px;margin-bottom:8px}
-.cat-pill{font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px;font-family:'DM Mono',monospace;letter-spacing:.04em}
-.cat-ct{font-size:11px;color:var(--text-3);font-family:'DM Mono',monospace}
-.todo-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
-.todo-item{display:flex;align-items:flex-start;gap:11px;padding:11px 15px;border-bottom:1px solid var(--border);transition:background .1s}
-.todo-item:last-child{border-bottom:none}
-.todo-item:hover{background:var(--bg)}
-.tchk{width:17px;height:17px;border-radius:4px;border:1.5px solid var(--border-strong);background:transparent;cursor:pointer;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:10px;color:transparent;transition:all .2s}
-.tchk:hover{border-color:var(--green)}
-.tchk.done{background:var(--green);border-color:var(--green);color:#fff}
-.ttext{flex:1;font-size:14px;line-height:1.5}
-.ttext.done{text-decoration:line-through;color:var(--text-3)}
-.completed-toggle{display:flex;align-items:center;gap:8px;padding:10px 0 6px;cursor:pointer;color:var(--text-3);font-size:13px;user-select:none;border:none;background:none;font-family:'DM Sans',sans-serif;width:100%}
-.completed-toggle:hover{color:var(--text-2)}
-.toggle-arrow{font-size:10px;transition:transform .2s}
-.toggle-arrow.open{transform:rotate(90deg)}
-.completed-section{display:none}.completed-section.open{display:block}
-.empty{text-align:center;padding:30px;color:var(--text-3);font-size:13px;background:var(--surface);border:1px dashed var(--border-strong);border-radius:var(--r)}
-/* Due date badges */
-.due-badge{font-family:'DM Mono',monospace;font-size:10px;padding:1px 7px;border-radius:20px;background:var(--bg);border:1px solid var(--border);color:var(--text-3);white-space:nowrap;flex-shrink:0}
-.due-badge.overdue{background:#FBF0EC;border-color:var(--coral);color:var(--coral)}
-.due-badge.due-today{background:var(--green-l);border-color:var(--green-m);color:var(--green)}
-.due-badge.due-soon{background:#FDF3E3;border-color:#C47B1E;color:#7A4A0A}
-/* Drag & drop */
-.hcard[draggable=true],.todo-item[draggable=true],.qcard[draggable=true]{cursor:grab}
-.hcard[draggable=true]:active,.todo-item[draggable=true]:active,.qcard[draggable=true]:active{cursor:grabbing}
-.hcard.dragging,.todo-item.dragging,.qcard.dragging{opacity:0.35;border-style:dashed}
-.hcard.drag-over{border-color:var(--blue)!important;background:rgba(37,99,168,0.04)}
-.todo-item.drag-over{background:rgba(37,99,168,0.07)}
-.qcard.drag-over{border-color:var(--blue)!important}
-/* Mobile sync bar */
-#mobile-sync-bar{display:none;align-items:center;gap:6px;padding:8px 16px;font-size:11px;font-family:'DM Mono',monospace;color:var(--text-3);background:var(--surface);border-bottom:1px solid var(--border);margin:-20px -16px 20px;position:sticky;top:0;z-index:50}
-@media(max-width:680px){
-  .shell{grid-template-columns:1fr}
-  .sidebar{position:fixed;bottom:0;left:0;right:0;top:auto;height:auto;flex-direction:row;padding:10px 0 max(10px,env(safe-area-inset-bottom));border-right:none;border-top:1px solid var(--border);z-index:100}
-  .sidebar-logo,.sidebar-footer{display:none}
-  .nav-item{flex:1;flex-direction:column;gap:3px;padding:6px 4px;font-size:10px;border-left:none;border-top:2px solid transparent;justify-content:center;align-items:center;text-align:center}
-  .nav-item.active{border-left:none;border-top-color:var(--text)}
-  .nav-icon{width:20px;height:20px}
-  .main{padding:20px 16px 88px}
-  .q-grid{grid-template-columns:1fr}
-  #mobile-sync-bar{display:flex}
-  .add-bar input[type=date]{display:none}
-}
+:root{color-scheme:dark;--bg:#0a2540;--mid:#0f3358;--ink:#fff;--mute:rgba(255,255,255,.64);--line:rgba(255,255,255,.14);--sky:#8fd3ff;--pink:#ff5c8a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 clamp(15px,1.05vw,22px)/1.4 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;transition:opacity 2s}
+h2{font-size:.8em;font-weight:600;color:var(--sky);margin:0 0 .6em}
+section{padding:clamp(16px,2.2vw,44px) clamp(16px,3vw,60px)}
+.note{font-size:13px;color:var(--mute)}
+body.night{opacity:.3}
+[hidden]{display:none!important}
+@media(min-width:1000px) and (min-height:600px){body{height:100vh;display:grid;grid-template-rows:1.25fr 1fr 1fr;overflow:hidden}body.work{grid-template-rows:1.2fr 1.8fr}#life{align-content:start}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<div class="loading" id="loading">
-  <div class="loading-dot"></div>
-  <div class="loading-label">Loading your data…</div>
-</div>
-
-<div class="shell" id="app" style="display:none">
-  <nav class="sidebar">
-    <div class="sidebar-logo">Tracker</div>
-    <div class="nav-item active" onclick="showPage('daily',this)">
-      <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="8"/><path d="M10 6v4l3 3"/></svg>Daily
-    </div>
-    <div class="nav-item" onclick="showPage('weekly',this)">
-      <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="14" height="13" rx="2"/><path d="M3 8h14M7 2v3M13 2v3"/></svg>Weekly
-    </div>
-    <div class="nav-item" onclick="showPage('quarterly',this)">
-      <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2l2.4 5 5.6.8-4 3.9.9 5.5L10 14.7l-4.9 2.5.9-5.5L2 7.8l5.6-.8z"/></svg>Quarterly
-    </div>
-    <div class="nav-item" onclick="showPage('todos',this)">
-      <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h12M4 10h8M4 14h10"/></svg>To-dos
-    </div>
-    <div class="sidebar-footer">
-      <div class="sync-status">
-        <div class="sync-dot" id="sync-dot"></div>
-        <span id="sync-label">Loading…</span>
-      </div>
-      <button class="footer-btn" onclick="exportCSV()">
-        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v8M5 7l3 3 3-3M3 12h10"/></svg>
-        Export CSV
-      </button>
-      <button class="footer-btn" onclick="showConfig()">
-        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="2.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.3 3.3l1.4 1.4M11.3 11.3l1.4 1.4M3.3 12.7l1.4-1.4M11.3 4.7l1.4-1.4"/></svg>
-        Configure sync
-      </button>
-    </div>
-  </nav>
-
-  <main class="main">
-    <!-- Mobile sync status bar (hidden on desktop) -->
-    <div id="mobile-sync-bar">
-      <div class="sync-dot" id="mobile-sync-dot"></div>
-      <span id="mobile-sync-label">Loading…</span>
-    </div>
-
-    <div id="page-daily" class="page active">
-      <div class="page-header"><div class="page-title">Daily habits</div><div class="page-sub" id="daily-sub"></div></div>
-      <div class="add-bar"><input type="text" id="daily-input" placeholder="Add a habit…" onkeydown="if(event.key==='Enter')addHabit('daily')"><button onclick="addHabit('daily')">Add</button></div>
-      <div id="daily-summary"></div><div id="daily-list"></div>
-    </div>
-
-    <div id="page-weekly" class="page">
-      <div class="page-header"><div class="page-title">Weekly habits</div><div class="page-sub" id="weekly-sub"></div></div>
-      <div class="add-bar"><input type="text" id="weekly-input" placeholder="Add a habit…" onkeydown="if(event.key==='Enter')addHabit('weekly')"><select id="weekly-target"><option value="1">1×/wk</option><option value="2">2×/wk</option><option value="3" selected>3×/wk</option><option value="4">4×/wk</option><option value="5">5×/wk</option><option value="7">7×/wk</option></select><button onclick="addHabit('weekly')">Add</button></div>
-      <div id="weekly-list"></div>
-    </div>
-
-    <div id="page-quarterly" class="page">
-      <div class="page-header"><div class="page-title">Quarterly goals</div><div class="page-sub" id="quarterly-sub"></div></div>
-      <div class="add-bar"><input type="text" id="quarterly-input" placeholder="Add a goal…" onkeydown="if(event.key==='Enter')addHabit('quarterly')"><button onclick="addHabit('quarterly')">Add</button></div>
-      <div id="quarterly-summary"></div><div id="quarterly-list"></div>
-    </div>
-
-    <div id="page-todos" class="page">
-      <div class="page-header"><div class="page-title">To-dos</div><div class="page-sub" id="todos-sub"></div></div>
-      <div class="add-bar">
-        <input type="text" id="todo-input" placeholder="Add a task…" onkeydown="if(event.key==='Enter')addTodo()">
-        <input type="date" id="todo-due" title="Optional due date">
-        <select id="todo-cat"><option value="Personal">Personal</option><option value="Work">Work</option><option value="Campaign">Campaign</option><option value="Health">Health</option><option value="Finance">Finance</option><option value="Home">Home</option><option value="Other">Other</option></select>
-        <button onclick="addTodo()">Add</button>
-      </div>
-      <div id="todo-list"></div>
-    </div>
-  </main>
-</div>
-
-<div id="config-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:200;align-items:center;justify-content:center;padding:20px">
-  <div style="background:var(--surface);border-radius:var(--r);padding:28px;max-width:480px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.2)">
-    <div style="font-size:16px;font-weight:500;margin-bottom:6px">Configure sync</div>
-    <div style="font-size:13px;color:var(--text-2);margin-bottom:18px;line-height:1.6">Paste your Apps Script Web App URL below.</div>
-    <input type="text" id="script-url-input" placeholder="https://script.google.com/macros/s/…/exec" style="width:100%;padding:10px 12px;border:1px solid var(--border-strong);border-radius:var(--r-sm);font-family:'DM Mono',monospace;font-size:12px;color:var(--text);background:var(--bg);outline:none;margin-bottom:14px">
-    <div style="display:flex;gap:8px;justify-content:flex-end">
-      <button onclick="closeConfig()" style="padding:8px 16px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:none;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;color:var(--text-2)">Cancel</button>
-      <button onclick="saveConfig()" style="padding:8px 16px;background:var(--text);color:#fff;border:none;border-radius:var(--r-sm);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer">Save & sync</button>
-    </div>
+<style>
+#top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:2em;align-items:center}
+#time{font-weight:300;font-size:clamp(76px,10.5vw,230px);line-height:1;letter-spacing:-.02em}
+#time small{font-size:.32em;color:var(--mute);margin-left:.15em}
+#date{font-size:clamp(22px,2vw,44px);font-weight:300;margin-top:.15em}
+#date b{font-weight:600;color:var(--sky)}
+#now{display:flex;align-items:center;gap:.6em}
+#now svg{width:clamp(56px,5vw,110px);height:auto;color:var(--sky)}
+#temp{font-size:clamp(56px,5.5vw,120px);font-weight:300;line-height:1}
+#cond{font-size:1.1em}#cond span{display:block;color:var(--mute);font-size:.85em}
+#fc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.5em;margin-top:1.1em;text-align:center}
+#fc div{padding:.4em 0}#fc svg{width:2em;height:2em;color:var(--sky);display:block;margin:.2em auto}
+#fc b{font-weight:600}#fc span{color:var(--mute)}#fc em{display:block;font-style:normal;font-size:.75em;color:var(--sky)}
+</style>
+<section id="top">
+  <div>
+    <div id="time"></div>
+    <div id="date"></div>
   </div>
-</div>
+  <div>
+    <div id="now"></div>
+    <div id="fc"></div>
+    <div class="note" id="wxnote"></div>
+  </div>
+</section>
+
+<style>
+#cal{background:var(--mid);display:flex;flex-direction:column}
+#days{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:1.6em;flex:1}
+.day h3{margin:0 0 .5em;font-size:1.15em;font-weight:600}
+.day h3 span{color:var(--mute);font-weight:400}
+.day.today h3{color:var(--pink)}
+.ev{display:grid;grid-template-columns:4.6em 1fr;gap:.4em;padding:.35em 0;border-top:1px solid var(--line)}
+.ev time{color:var(--sky);font-variant-numeric:tabular-nums}
+.ev.past{opacity:.4}
+.ev.live{color:var(--pink)}.ev.live time{color:var(--pink)}
+.none{color:var(--mute);padding:.35em 0;border-top:1px solid var(--line)}
+</style>
+<section id="cal">
+  <h2>Next four days <span class="note" id="calnote"></span></h2>
+  <div id="days"></div>
+</section>
+
+<style>
+#life{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:2em}
+@media(min-width:1200px){#life{grid-template-columns:1fr 1.4fr 1.1fr 1.1fr 1.4fr}}
+.big{font-size:clamp(34px,2.9vw,64px);font-weight:300;line-height:1}
+.big small{font-size:.4em;color:var(--mute)}
+.cd{display:grid;grid-template-columns:3.1em 1fr;gap:.5em;align-items:baseline;padding:.15em 0}
+.cd b{font-weight:300;font-size:1.7em;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums}.cd span{color:var(--mute)}
+.bar{height:.6em;background:var(--line);border-radius:99px;overflow:hidden;margin:.6em 0 .4em}
+.bar i{display:block;height:100%;background:var(--sky);border-radius:99px}
+.bar.p i{background:var(--pink)}
+.sub{color:var(--mute)}
+.wo{margin-bottom:.7em}.wo div{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.wo div+div{color:var(--mute);margin-top:.15em}
+.hab{display:grid;grid-template-columns:4.6em repeat(7,1fr);gap:.2em;align-items:center;margin:.55em 0}
+.hab i{width:1em;height:1em;border-radius:50%;border:2px solid var(--line);justify-self:center;background:linear-gradient(to top,var(--sky) var(--v,0%),transparent var(--v,0%))}
+.hab i.y{border-color:var(--sky)}
+.hab i.t{outline:2px solid var(--pink);outline-offset:2px}
+.hab.k{color:var(--mute);margin-top:0}.hab.k span{text-align:center;font-size:.8em}
+.tk{display:flex;gap:.6em;justify-content:space-between;padding:.3em 0;border-top:1px solid var(--line)}
+.tk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tk time{color:var(--sky);white-space:nowrap;flex:none}.tk time.l{color:var(--pink)}
+#stale{position:fixed;right:1em;bottom:.6em;font-size:14px;color:var(--mute)}
+body.work #life{display:none}
+</style>
+<section id="life">
+  <div><h2>Days until</h2><div id="cds"></div></div>
+  <div><h2>Training today</h2><div id="train"></div></div>
+  <div><h2>Novel this week</h2><div id="write"></div></div>
+  <div><h2>Stacks</h2><div id="habits"></div></div>
+  <div><h2>Up next</h2><div id="tasks"></div></div>
+</section>
+<div id="stale" role="status"></div>
 
 <script>
-const HARDCODED_URL='https://script.google.com/macros/s/AKfycbzZ67m1XZ99qoR7ZA-5EVsGZ9m6rrXXy4PAYW9RlB4WWWznHG5_wWGrRPdnT5323n4J/exec';
-const TODAY=new Date();
-function localDateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-const TODAY_KEY=localDateKey(TODAY);
-const DAYS=['Su','Mo','Tu','We','Th','Fr','Sa'];
-const BACKDATE_DAYS=3;
-const CAT_STYLE={Personal:{bg:'#F0EEFB',color:'#3C3489'},Work:{bg:'#EBF2FC',color:'#185FA5'},Campaign:{bg:'#FBF0EC',color:'#8C3418'},Health:{bg:'#E8F5EE',color:'#1E6040'},Finance:{bg:'#FDF3E3',color:'#7A4A0A'},Home:{bg:'#FBF0EC',color:'#8C3418'},Other:{bg:'#F4F3F0',color:'#4A4A44'}};
-const CAT_ORDER=['Personal','Work','Campaign','Health','Finance','Home','Other'];
+{
+/* ---------- Settings: edit these ---------- */
+const C = {
+  lat: 38.57, lon: -121.45,                 // East Sacramento
+  nightStart: 22, nightEnd: 6
+};
 
-let S={dailyHabits:[],weeklyHabits:[],quarterlyHabits:[],todos:[],checks:{}};
-let syncTimer=null;
-let completedOpen={};
-let dragSrc={type:null,id:null,cat:null};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+/* The link carries the feed address and a read-only key after the #, so neither is in this file. */
+const H = new URLSearchParams(location.hash.slice(1)), feed = H.get('u'), key = H.get('k');
+let last = null, lastAt = null, retry = 0, wxRetry = 0, mode = 'home';
+const work = () => mode === 'work';
+const ymd = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const startOf = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const hm = d => d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(' ', ' ');
 
-function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
-function weekStart(){const d=new Date(TODAY);d.setHours(0,0,0,0);d.setDate(d.getDate()-d.getDay());return d;}
-function quarterKey(){return TODAY.getFullYear()+'-Q'+(Math.floor(TODAY.getMonth()/3)+1);}
-function quarterLabel(){const q=Math.floor(TODAY.getMonth()/3)+1;const mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];const s=[0,3,6,9],e=[2,5,8,11];return `Q${q} ${TODAY.getFullYear()} · ${mo[s[q-1]]}–${mo[e[q-1]]}`;}
-function getBackdateDays(){const days=[];for(let i=1;i<=BACKDATE_DAYS;i++){const d=new Date(TODAY);d.setDate(d.getDate()-i);days.push({key:localDateKey(d),label:d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})});}return days;}
+/* ---------- Weather icons ---------- */
+const P = {
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  part: '<circle cx="8" cy="8" r="3"/><path d="M8 2v1M2 8h1M3.8 3.8l.7.7M12.2 3.8l-.7.7"/><path d="M8 20h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.2A2.9 2.9 0 0 0 8 20z"/>',
+  cloud: '<path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/>',
+  fog: '<path d="M7 13h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 13zM4 17h16M6 21h12"/>',
+  rain: '<path d="M7 15h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 15zM9 18l-1 3M13 18l-1 3M17 18l-1 3"/>',
+  snow: '<path d="M7 15h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 15zM8 19h.01M12 19h.01M16 19h.01M10 22h.01M14 22h.01"/>',
+  storm: '<path d="M7 15h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 15zM13 15l-2 4h3l-2 4"/>'
+};
+const kind = c => c === 0 ? 'sun' : c <= 2 ? 'part' : c === 3 ? 'cloud' : c <= 48 ? 'fog' : c >= 95 ? 'storm' : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'snow' : 'rain';
+const word = c => ({0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Fog'})[c] ||
+  (c <= 57 ? 'Drizzle' : c <= 67 ? 'Rain' : c <= 77 ? 'Snow' : c <= 82 ? 'Showers' : c <= 86 ? 'Snow showers' : 'Thunderstorms');
+const icon = c => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${P[kind(c)]}</svg>`;
 
-// ── DRAG & DROP ───────────────────────────────────────────────────────────────
-function onDragStart(e,type,id,cat){
-  dragSrc={type,id,cat:cat||null};
-  e.dataTransfer.effectAllowed='move';
-  e.dataTransfer.setData('text/plain',id);
-  setTimeout(()=>{const el=document.querySelector(`[data-drag-id="${id}"]`);if(el)el.classList.add('dragging');},0);
-}
-function onDragOver(e){e.preventDefault();e.dataTransfer.dropEffect='move';return false;}
-function onDragEnter(e){e.currentTarget.classList.add('drag-over');}
-function onDragLeave(e){e.currentTarget.classList.remove('drag-over');}
-function onDrop(e,type,id,cat){
-  e.stopPropagation();
-  e.currentTarget.classList.remove('drag-over');
-  if(dragSrc.id===id||dragSrc.type!==type)return false;
-  if(type==='todo'&&dragSrc.cat!==cat)return false;
-  const arr=type==='daily'?S.dailyHabits:type==='weekly'?S.weeklyHabits:type==='quarterly'?S.quarterlyHabits:S.todos;
-  const from=arr.findIndex(x=>x.id===dragSrc.id),to=arr.findIndex(x=>x.id===id);
-  if(from===-1||to===-1)return false;
-  const[item]=arr.splice(from,1);arr.splice(to,0,item);
-  save();render();
-  return false;
-}
-function onDragEnd(e){
-  document.querySelectorAll('.dragging').forEach(el=>el.classList.remove('dragging'));
-  document.querySelectorAll('.drag-over').forEach(el=>el.classList.remove('drag-over'));
-}
-
-// ── SYNC ──────────────────────────────────────────────────────────────────────
-function setSyncStatus(s,l){
-  ['sync-dot','mobile-sync-dot'].forEach(id=>{const el=document.getElementById(id);if(el)el.className='sync-dot'+(s?' '+s:'');});
-  ['sync-label','mobile-sync-label'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=l;});
-}
-function getScriptURL(){return HARDCODED_URL||localStorage.getItem('tracker-script-url')||'';}
-function showApp(){document.getElementById('loading').style.display='none';document.getElementById('app').style.display='grid';}
-
-function jsonpCall(url){
-  return new Promise((resolve)=>{
-    const cbName='_cb_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
-    const script=document.createElement('script');
-    const timer=setTimeout(()=>{cleanup();resolve({ok:false,error:'timeout'});},12000);
-    function cleanup(){clearTimeout(timer);delete window[cbName];if(script.parentNode)script.parentNode.removeChild(script);}
-    window[cbName]=function(j){cleanup();resolve(j);};
-    script.onerror=()=>{cleanup();resolve({ok:false,error:'network'});};
-    script.src=url+(url.includes('?')?'&':'?')+'callback='+cbName;
-    document.head.appendChild(script);
-  });
+/* ---------- Sample data (replaced by the feed once connected) ---------- */
+function sample() {
+  const t = startOf(new Date());
+  const at = (off, h, m) => new Date(t.getFullYear(), t.getMonth(), t.getDate() + off, h, m);
+  const day = off => { const d = at(off, 0, 0); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+  const ev = (off, h, m, mins, title) => ({ start: at(off,h,m), end: at(off,h,m+mins), title });
+  return {
+    mode: 'home',
+    events: [ev(0,9,0,60,'Yoga'), ev(0,18,30,120,'Dinner with friends'), ev(1,11,0,60,'Coffee'), ev(2,18,0,45,'Run club'), { title: 'Day trip', allDay: true, start: day(3), end: day(4) }],
+    training: { plan: 23, miles: 11, done: 4, today: ['Easy 4 mi', 'Lower, after the run'] },
+    words: { week: 820, weekGoal: 1500, total: 9400, goal: 75000 },
+    stacks: [{ name: 'Morning', days: [1,1,.75,1,0,0,0] }, { name: 'Night', days: [1,.5,1,0,0,0,0] }],
+    countdowns: [{ label: 'Next race', date: day(66) }, { label: 'Big trip', date: day(160) }],
+    tasks: [{ t: 'Sample task', due: day(1) }, { t: 'Another sample task', due: '' }]
+  };
 }
 
-async function loadFromSheets(){
-  const url=getScriptURL();
-  if(!url){setSyncStatus('','Not configured');showApp();return false;}
-  setSyncStatus('syncing','Loading…');
-  const j=await jsonpCall(url+'?action=load');
-  if(j&&j.ok){
-    if(j.data&&Object.keys(j.data).length>0){
-      if(j.data.dailyHabits)S.dailyHabits=j.data.dailyHabits;
-      if(j.data.weeklyHabits)S.weeklyHabits=j.data.weeklyHabits;
-      if(j.data.quarterlyHabits)S.quarterlyHabits=j.data.quarterlyHabits;
-      if(j.data.todos)S.todos=j.data.todos;
-      if(j.data.checks)S.checks=j.data.checks;
-      setSyncStatus('ok','Synced');
-    } else {
-      setSyncStatus('ok','Ready');
+/* ---------- Clock + night dimming ---------- */
+function clock() {
+  const n = new Date();
+  const [hh, rest] = hm(n).split(':');
+  const [mm, ap] = rest.split(' ');
+  $('time').innerHTML = `${hh}:${mm}<small>${ap || ''}</small>`;
+  $('date').innerHTML = `<b>${n.toLocaleDateString([], { weekday: 'long' })}</b>, ${n.toLocaleDateString([], { month: 'long', day: 'numeric' })}`;
+  const h = n.getHours();
+  const kiosk = innerHeight >= screen.height - 2;
+  document.body.classList.toggle("night", kiosk && (h >= C.nightStart || h < C.nightEnd));
+  document.body.classList.toggle('work', work());
+}
+
+/* ---------- Weather ---------- */
+function drawWx(w, live) {
+  const c = w.current, d = w.daily;
+  $('now').innerHTML = `${icon(c.weather_code)}<div id="temp">${Math.round(c.temperature_2m)}°</div>
+    <div id="cond">${word(c.weather_code)}<span>Feels ${Math.round(c.apparent_temperature)}° · wind ${Math.round(c.wind_speed_10m)} mph</span>
+    <span>High ${Math.round(d.temperature_2m_max[0])}° · low ${Math.round(d.temperature_2m_min[0])}°</span></div>`;
+  $('fc').innerHTML = d.time.slice(1, 6).map((s, i) => `<div>${DAY[ymd(s).getDay()]}${icon(d.weather_code[i+1])}
+    <b>${Math.round(d.temperature_2m_max[i+1])}°</b> <span>${Math.round(d.temperature_2m_min[i+1])}°</span>
+    <em>${d.precipitation_probability_max[i+1] >= 20 ? d.precipitation_probability_max[i+1] + '% rain' : '&nbsp;'}</em></div>`).join('');
+  $('wxnote').textContent = live ? '' : 'Sample weather. Live forecast loads once the page is hosted.';
+}
+function sampleWx() {
+  const t = startOf(new Date());
+  const time = [...Array(6)].map((_, i) => { const d = new Date(t); d.setDate(d.getDate() + i); return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; });
+  return { current: { temperature_2m: 51, apparent_temperature: 49, wind_speed_10m: 4, weather_code: 45 },
+    daily: { time, weather_code: [45,2,3,61,63,1], temperature_2m_max: [55,58,56,53,52,57], temperature_2m_min: [39,41,43,45,44,40], precipitation_probability_max: [5,0,15,70,85,10] } };
+}
+async function weather() {
+  try {
+    const u = `https://api.open-meteo.com/v1/forecast?latitude=${C.lat}&longitude=${C.lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=6`;
+    const r = await fetch(u); if (!r.ok) throw 0;
+    drawWx(await r.json(), true);
+  } catch (e) { if (!feed) drawWx(sampleWx(), false); else if (!$('now').innerHTML) { $('wxnote').textContent = 'Weather is not loading right now.'; clearTimeout(wxRetry); wxRetry = setTimeout(weather, 60e3); } }
+}
+
+/* ---------- Calendar ---------- */
+function drawCal(events, isSample) {
+  const now = new Date(), t0 = startOf(now);
+  const list = events.map(e => e.allDay ? { ...e, start: ymd(e.start), end: ymd(e.end) } : { ...e, start: new Date(e.start), end: new Date(e.end) });
+  $('days').innerHTML = [0,1,2,3].map(off => {
+    const d = new Date(t0); d.setDate(d.getDate() + off);
+    const nx = new Date(d); nx.setDate(nx.getDate() + 1);
+    const evs = list.filter(e => e.start < nx && (e.end > d || +e.start === +d)).sort((a, b) => !!b.allDay - !!a.allDay || a.start - b.start);
+    const name = off === 0 ? 'Today' : off === 1 ? 'Tomorrow' : DAY[d.getDay()];
+    return `<div class="day${off ? '' : ' today'}"><h3>${name} <span>${d.toLocaleDateString([], { month: 'short', day: 'numeric' })}</span></h3>
+      ${evs.length ? evs.map(e => `<div class="ev${e.allDay ? '' : e.end < now ? ' past' : e.start <= now ? ' live' : ''}"><time>${esc(e.allDay ? 'All day' : e.start < d ? 'Until ' + hm(e.end) : hm(e.start))}</time><span>${esc(e.title)}</span></div>`).join('') : '<div class="none">Nothing scheduled</div>'}</div>`;
+  }).join('');
+  $('calnote').textContent = isSample ? '· sample events' : '';
+}
+
+/* ---------- Life tiles ---------- */
+const commas = x => Number(x).toLocaleString('en-US');
+const pct = (a, b) => b ? Math.min(100, Math.round(a / b * 100)) : 0;
+function drawLife(D) {
+  const t0 = startOf(new Date()), days = s => Math.round((ymd(s) - t0) / 864e5);
+  $('cds').innerHTML = D.countdowns.filter(c => days(c.date) >= 0).map(c => `<div class="cd"><b>${days(c.date)}</b><span>${esc(c.label)}</span></div>`).join('');
+  const T = D.training;
+  $('train').innerHTML = T ? `<div class="wo">${(T.today && T.today.length ? T.today : ['Nothing planned']).slice(0, 2).map(x => `<div>${esc(x)}</div>`).join('')}</div>
+    <div class="bar"><i style="width:${pct(T.miles, T.plan)}%"></i></div><div class="sub">${esc(T.miles)} of ${esc(T.plan)} mi this week</div>` : '<div class="sub">No plan for this week yet</div>';
+  const W = D.words;
+  $('write').innerHTML = `<div class="big">${commas(W.week)}<small> / ${commas(W.weekGoal)}</small></div>
+    <div class="bar p"><i style="width:${pct(W.week, W.weekGoal)}%"></i></div><div class="sub">${commas(W.total)} of ${commas(W.goal)} words</div>`;
+  const today = (new Date().getDay() + 6) % 7; // Monday = 0
+  $('habits').innerHTML = `<div class="hab k"><span></span>${[...'MTWTFSS'].map(l => `<span>${l}</span>`).join('')}</div>` +
+    D.stacks.map(h => `<div class="hab"><span>${esc(h.name)}</span>${h.days.map((v, i) => `<i class="${v ? 'y' : ''}${i === today ? ' t' : ''}" style="--v:${Math.round(v * 100)}%"></i>`).join('')}</div>`).join('');
+  $('tasks').innerHTML = D.tasks.map(k => { const n = k.due ? days(k.due) : null;
+    return `<div class="tk"><span>${esc(k.t)}</span>${n === null ? '' : `<time class="${n < 0 ? 'l' : ''}">${n < 0 ? 'Overdue' : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : ymd(k.due).toLocaleDateString([], { month: 'short', day: 'numeric' })}</time>`}</div>`; }).join('') || '<div class="sub">All clear</div>';
+}
+
+/* ---------- Data feed: a dropped connection keeps the last real data up, never sample data ---------- */
+function draw() {
+  if (feed && !last) { $('life').hidden = true; $('days').innerHTML = ''; return; }
+  $('life').hidden = false;
+  const D = last || sample(); mode = D.mode; document.body.classList.toggle('work', work());
+  drawCal(D.events, !last); if (!work()) drawLife(D);
+}
+async function data() {
+  if (feed) {
+    try {
+      const r = await fetch(feed, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ key }) });
+      const j = await r.json();
+      if (!j.ok) throw Error(j.error === 'key' ? "This link's key no longer works. Copy a new link from the tracker's Settings." : j.error);
+      last = j; lastAt = new Date(); $('stale').textContent = '';
+    } catch (e) {
+      $('stale').textContent = lastAt ? `Offline. Last updated ${hm(lastAt)}` : /key/.test(e.message) ? e.message : "Can't reach your data yet. Trying again every minute.";
+      clearTimeout(retry); retry = setTimeout(data, 60e3);
     }
-    showApp();return true;
   }
-  setSyncStatus('err','Load failed — '+(j.error||'unknown'));
-  showApp();return false;
+  draw();
 }
 
-async function saveToSheets(){
-  const url=getScriptURL();if(!url)return;
-  setSyncStatus('syncing','Saving…');
-  const state={dailyHabits:S.dailyHabits,weeklyHabits:S.weeklyHabits,quarterlyHabits:S.quarterlyHabits,todos:S.todos,checks:S.checks};
-  const delays=[0,2000,5000];
-  for(let attempt=0;attempt<3;attempt++){
-    if(attempt>0){
-      await new Promise(r=>setTimeout(r,delays[attempt]));
-      setSyncStatus('syncing',`Retry ${attempt}…`);
-    }
-    try{
-      const resp=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'saveAll',state})});
-      const j=await resp.json();
-      if(j&&j.ok){setSyncStatus('ok','Saved · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));return;}
-    } catch(_){}
-  }
-  setSyncStatus('err','Save failed — network');
+/* ---------- Run ---------- */
+clock(); data(); weather();
+setInterval(clock, 10e3);
+setInterval(data, 10 * 60e3);
+setInterval(draw, 60e3);
+setInterval(weather, 15 * 60e3);
+setInterval(() => { const n = new Date(); if (n.getHours() === 3 && n.getMinutes() === 0) location.reload(); }, 60e3);
+addEventListener('hashchange', () => location.reload());
 }
-
-function scheduleSave(){if(syncTimer)clearTimeout(syncTimer);syncTimer=setTimeout(saveToSheets,1200);}
-function save(){scheduleSave();}
-
-// ── DUE DATE ──────────────────────────────────────────────────────────────────
-function dueBadge(due){
-  if(!due)return '';
-  const diff=Math.round((new Date(due+'T12:00:00')-new Date(TODAY_KEY+'T12:00:00'))/864e5);
-  if(diff<0)return `<span class="due-badge overdue">⚠ ${due}</span>`;
-  if(diff===0)return `<span class="due-badge due-today">due today</span>`;
-  if(diff<=3)return `<span class="due-badge due-soon">${due}</span>`;
-  return `<span class="due-badge">${due}</span>`;
-}
-
-// ── HABITS ────────────────────────────────────────────────────────────────────
-function addHabit(type){const inp=document.getElementById(type+'-input');const name=inp.value.trim();if(!name)return;const h={id:uid(),name};if(type==='weekly')h.target=parseInt(document.getElementById('weekly-target').value);S[type+'Habits'].push(h);inp.value='';save();render();}
-function delHabit(type,id){S[type+'Habits']=S[type+'Habits'].filter(h=>h.id!==id);delete S.checks[id];save();render();}
-function toggleCheck(id,key){if(!S.checks[id])S.checks[id]={};S.checks[id][key]=!S.checks[id][key];save();render();}
-function getStreak(id){const c=S.checks[id]||{};let d=new Date(TODAY),s=0;for(let i=0;i<400;i++){const k=localDateKey(d);if(c[k])s++;else if(k!==TODAY_KEY)break;d.setDate(d.getDate()-1);}return s;}
-
-// ── TODOS ─────────────────────────────────────────────────────────────────────
-function addTodo(){
-  const inp=document.getElementById('todo-input');
-  const name=inp.value.trim();if(!name)return;
-  const cat=document.getElementById('todo-cat').value;
-  const due=document.getElementById('todo-due').value||null;
-  S.todos.push({id:uid(),name,cat,done:false,created:Date.now(),due});
-  inp.value='';document.getElementById('todo-due').value='';
-  save();render();
-}
-function toggleTodo(id){const t=S.todos.find(t=>t.id===id);if(t){t.done=!t.done;save();render();}}
-function delTodo(id){S.todos=S.todos.filter(t=>t.id!==id);save();render();}
-function toggleCompleted(cat){completedOpen[cat]=!completedOpen[cat];const sec=document.getElementById('completed-'+cat);const arrow=document.getElementById('arrow-'+cat);if(sec)sec.classList.toggle('open',!!completedOpen[cat]);if(arrow)arrow.classList.toggle('open',!!completedOpen[cat]);}
-
-// ── RENDER ────────────────────────────────────────────────────────────────────
-function render(){renderDaily();renderWeekly();renderQuarterly();renderTodos();}
-
-function dragAttrs(type,id,cat){
-  const c=cat?`,'${cat}'`:'';
-  return `draggable="true" data-drag-id="${id}" ondragstart="onDragStart(event,'${type}','${id}'${c})" ondragover="onDragOver(event)" ondragenter="onDragEnter(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event,'${type}','${id}'${c})" ondragend="onDragEnd(event)"`;
-}
-
-function renderDaily(){
-  const habits=S.dailyHabits;
-  document.getElementById('daily-sub').textContent=TODAY.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
-  const doneN=habits.filter(h=>(S.checks[h.id]||{})[TODAY_KEY]).length;
-  const pct=habits.length?Math.round(doneN/habits.length*100):0;
-  document.getElementById('daily-summary').innerHTML=habits.length?`<div class="summary"><div><div class="sum-num">${doneN}<span style="color:var(--text-3);font-size:16px">/${habits.length}</span></div><div class="sum-label">today</div></div><div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div><div class="sum-pct">${pct}%</div></div>`:'';
-  const pastDays=getBackdateDays();
-  document.getElementById('daily-list').innerHTML=habits.length
-    ?habits.map(h=>{
-        const done=!!(S.checks[h.id]||{})[TODAY_KEY];
-        const streak=getStreak(h.id);
-        const backdots=pastDays.map(pd=>{const wasDone=!!(S.checks[h.id]||{})[pd.key];return `<div class="bdate${wasDone?' done':''}" onclick="toggleCheck('${h.id}','${pd.key}')" title="${pd.label}">${pd.label.split(' ')[0]}</div>`;}).join('');
-        return `<div class="hcard${done?' complete':''}" ${dragAttrs('daily',h.id)}><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:12px"><div class="chk${done?' done':''}" onclick="toggleCheck('${h.id}','${TODAY_KEY}')"></div><span class="hname${done?' done':''}">${h.name}</span>${streak>1?`<span class="streak">${streak}d</span>`:''}<button class="del" onclick="delHabit('daily','${h.id}')">×</button></div><div class="backdate-row"><span class="bdate-label">Back:</span>${backdots}</div></div></div>`;
-      }).join('')
-    :'<div class="empty">No daily habits yet</div>';
-}
-
-function renderWeekly(){
-  const habits=S.weeklyHabits;const ws=weekStart();
-  document.getElementById('weekly-sub').textContent='Week of '+ws.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
-  document.getElementById('weekly-list').innerHTML=habits.length
-    ?habits.map(h=>{
-        const target=h.target||1;let done=0;
-        const dots=DAYS.map((l,i)=>{const dd=new Date(ws);dd.setDate(ws.getDate()+i);const dk=localDateKey(dd);const isDone=!!(S.checks[h.id]||{})[dk];const isToday=dk===TODAY_KEY;if(isDone)done++;return `<div class="wdot${isDone?' done':''}${isToday?' today':''}" onclick="toggleCheck('${h.id}','${dk}')" title="${dd.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}">${isDone?'✓':l}</div>`;}).join('');
-        const pct=Math.min(100,Math.round(done/target*100));const complete=done>=target;
-        return `<div class="hcard hcard-weekly${complete?' complete':''}" ${dragAttrs('weekly',h.id)}><div class="hrow"><span class="hname" style="${complete?'color:var(--green)':''}">${h.name}</span><span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text-3)">${done}/${target}×</span><button class="del" style="opacity:1" onclick="delHabit('weekly','${h.id}')">×</button></div><div class="prog-track" style="margin:8px 0 0"><div class="prog-fill" style="width:${pct}%"></div></div><div class="wdots">${dots}</div></div>`;
-      }).join('')
-    :'<div class="empty">No weekly habits yet</div>';
-}
-
-function renderQuarterly(){
-  const habits=S.quarterlyHabits;const qk=quarterKey();
-  document.getElementById('quarterly-sub').textContent=quarterLabel();
-  const doneN=habits.filter(h=>(S.checks[h.id]||{})[qk]).length;
-  const pct=habits.length?Math.round(doneN/habits.length*100):0;
-  document.getElementById('quarterly-summary').innerHTML=habits.length?`<div class="summary"><div><div class="sum-num">${doneN}<span style="color:var(--text-3);font-size:16px">/${habits.length}</span></div><div class="sum-label">this quarter</div></div><div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div><div class="sum-pct">${pct}%</div></div>`:'';
-  document.getElementById('quarterly-list').innerHTML=habits.length
-    ?`<div class="q-grid">${habits.map(h=>{const done=!!(S.checks[h.id]||{})[qk];return `<div class="qcard${done?' done':''}" onclick="toggleCheck('${h.id}','${qk}')" ${dragAttrs('quarterly',h.id)}><div class="qchk">${done?'✓':''}</div><div class="qname">${h.name}</div></div>`;}).join('')}</div>`
-    :'<div class="empty">No quarterly goals yet</div>';
-}
-
-function renderTodos(){
-  const grouped={};
-  for(const t of S.todos){if(!grouped[t.cat])grouped[t.cat]={active:[],done:[]};t.done?grouped[t.cat].done.push(t):grouped[t.cat].active.push(t);}
-  const activeCats=CAT_ORDER.filter(c=>grouped[c]&&(grouped[c].active.length||grouped[c].done.length));
-  const total=S.todos.length,doneN=S.todos.filter(t=>t.done).length;
-  document.getElementById('todos-sub').textContent=total?`${doneN} of ${total} complete`:'All clear';
-  document.getElementById('todo-list').innerHTML=activeCats.length
-    ?activeCats.map(cat=>{
-        const g=grouped[cat];const cs=CAT_STYLE[cat]||CAT_STYLE.Other;const isOpen=!!completedOpen[cat];
-        // Sort active: overdue first, then by due date, then undated last
-        const sorted=[...g.active].sort((a,b)=>(a.due||'9999-99-99').localeCompare(b.due||'9999-99-99'));
-        const activeItems=sorted.map(t=>`<div class="todo-item" ${dragAttrs('todo',t.id,cat)}><div class="tchk" onclick="toggleTodo('${t.id}')"></div><span class="ttext">${t.name}</span>${dueBadge(t.due)}<button class="del" style="opacity:0" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0" onclick="delTodo('${t.id}')">×</button></div>`).join('');
-        const doneItems=g.done.map(t=>`<div class="todo-item"><div class="tchk done" onclick="toggleTodo('${t.id}')">✓</div><span class="ttext done">${t.name}</span><button class="del" style="opacity:0" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0" onclick="delTodo('${t.id}')">×</button></div>`).join('');
-        const completedBlock=g.done.length?`<button class="completed-toggle" onclick="toggleCompleted('${cat}')"><span class="toggle-arrow${isOpen?' open':''}" id="arrow-${cat}">▶</span>${g.done.length} completed</button><div class="completed-section${isOpen?' open':''}" id="completed-${cat}"><div class="todo-card" style="margin-bottom:8px">${doneItems}</div></div>`:'';
-        return `<div class="cat-block"><div class="cat-hdr"><span class="cat-pill" style="background:${cs.bg};color:${cs.color}">${cat}</span><span class="cat-ct">${g.active.length} active · ${g.done.length} done</span></div>${g.active.length?`<div class="todo-card">${activeItems}</div>`:''}${completedBlock}</div>`;
-      }).join('')
-    :'<div class="empty">No tasks yet — add one above</div>';
-}
-
-function exportCSV(){
-  const rows=[['type','id','name','date','value','category','due']];
-  for(const h of S.dailyHabits){const c=S.checks[h.id]||{};for(const[date,val]of Object.entries(c))if(val)rows.push(['daily',h.id,h.name,date,'1','','']);}
-  for(const h of S.weeklyHabits){const c=S.checks[h.id]||{};for(const[date,val]of Object.entries(c))if(val)rows.push(['weekly',h.id,h.name,date,'1','','']);}
-  for(const h of S.quarterlyHabits){const c=S.checks[h.id]||{};for(const[date,val]of Object.entries(c))if(val)rows.push(['quarterly',h.id,h.name,date,'1','','']);}
-  for(const t of S.todos)rows.push(['todo',t.id,t.name,localDateKey(new Date(t.created)),t.done?'done':'pending',t.cat,t.due||'']);
-  const csv=rows.map(r=>r.map(c=>`"${c}"`).join(',')).join('\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`tracker-${TODAY_KEY}.csv`;a.click();
-}
-
-function showConfig(){document.getElementById('config-modal').style.display='flex';document.getElementById('script-url-input').value=localStorage.getItem('tracker-script-url')||HARDCODED_URL||'';}
-function closeConfig(){document.getElementById('config-modal').style.display='none';}
-async function saveConfig(){
-  const url=document.getElementById('script-url-input').value.trim();if(!url){alert('Please enter a URL');return;}
-  localStorage.setItem('tracker-script-url',url);closeConfig();
-  document.getElementById('loading').style.display='flex';document.getElementById('app').style.display='none';
-  const ok=await loadFromSheets();if(ok)render();
-}
-document.getElementById('config-modal').addEventListener('click',function(e){if(e.target===this)closeConfig();});
-
-function showPage(page,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));document.getElementById('page-'+page).classList.add('active');el.classList.add('active');}
-
-async function init(){const ok=await loadFromSheets();if(ok)render();}
-init();
 </script>
 </body>
 </html>
